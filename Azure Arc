@@ -1,0 +1,94 @@
+---
+config:
+  layout: elk
+---
+flowchart TB
+ subgraph ControlPlane["Azure Control Plane"]
+    direction LR
+        ResourceProviders["Resource Providers\n• Microsoft.HybridCompute\n• Microsoft.Kubernetes\n• Microsoft.AzureArcData"]
+        AzureServices["Azure Services\n• Azure Policy\n• Azure Monitor\n• RBAC\n• Security Center"]
+  end
+ subgraph Management["Azure Management Layer"]
+    direction LR
+        ResourceGroups["Resource Groups"]
+        AzurePortal["Azure Portal"]
+        AzureCLI["Azure CLI/PowerShell"]
+  end
+ subgraph ArcResources["Azure Arc Resources"]
+    direction LR
+        ArcServers["Arc-enabled Servers\n(Connected Machine)"]
+        ArcK8s["Arc-enabled Kubernetes\n(K8s Configuration)"]
+        ArcData["Arc-enabled Data Services\n(SQL, PostgreSQL)"]
+        ArcServices["Arc-enabled Azure Services\n(App Service, Functions)"]
+  end
+ subgraph AzureCloud["Azure Cloud Environment"]
+    direction TB
+        ControlPlane
+        Management
+        ArcResources
+  end
+ subgraph Infrastructure["Infrastructure Layer"]
+    direction LR
+        Servers["Windows/Linux Servers"]
+        K8sClusters["Kubernetes Clusters\n(AKS, EKS, GKE, etc.)"]
+  end
+ subgraph ArcAgents["Azure Arc Agents"]
+    direction TB
+        ConnectedAgent["Connected Machine Agent"]
+        K8sAgents["Kubernetes Agents\n• Azure Arc Operator\n• Config Agent\n• Flux Operator\n• Extension Manager"]
+  end
+ subgraph EnvironmentTypes["Environment Types"]
+    direction LR
+        DataCenter["On-premises Data Center"]
+        EdgeLoc["Edge Locations"]
+        OtherClouds["Other Clouds\n(AWS, GCP, etc.)"]
+  end
+ subgraph OnPremEnv["On-premises / Multi-cloud / Edge"]
+    direction TB
+        Infrastructure
+        ArcAgents
+        EnvironmentTypes
+  end
+    Servers -- Agent Installation --> ConnectedAgent
+    K8sClusters -- Agent Deployment --> K8sAgents
+    ConnectedAgent -- Outbound mTLS/HTTPS --> ArcServers
+    K8sAgents -- Outbound mTLS/HTTPS --> ArcK8s
+    K8sAgents -- Runs on Kubernetes --> ArcData & ArcServices
+    ArcServers --> ResourceProviders
+    ArcK8s --> ResourceProviders
+    ArcData --> ResourceProviders
+    ArcServices --> ResourceProviders
+    ResourceProviders <-- Control & Monitoring --> AzureServices
+    ResourceProviders -- Management --> Management
+    AzureServices -- Management --> Management
+    ArcResources -- Management --> Management
+     ResourceProviders:::component
+     AzureServices:::component
+     ResourceGroups:::component
+     AzurePortal:::component
+     AzureCLI:::component
+     ArcServers:::component
+     ArcK8s:::component
+     ArcData:::component
+     ArcServices:::component
+     Servers:::onpremComponent
+     Servers:::onpremComponent
+     K8sClusters:::onpremComponent
+     K8sClusters:::onpremComponent
+     ConnectedAgent:::onpremComponent
+     ConnectedAgent:::onpremComponent
+     K8sAgents:::onpremComponent
+     K8sAgents:::onpremComponent
+     DataCenter:::onpremComponent
+     DataCenter:::onpremComponent
+     EdgeLoc:::onpremComponent
+     EdgeLoc:::onpremComponent
+     OtherClouds:::onpremComponent
+     OtherClouds:::onpremComponent
+     Management:::azure
+     ArcResources:::azure
+    classDef azure fill:#E6F2F8,stroke:#0078D4,stroke-width:2px,color:#000000
+    classDef onprem fill:#F0EAE0,stroke:#5E5E5E,stroke-width:2px,color:#000000
+    classDef component fill:white,stroke:#0078D4,stroke-width:1px,color:#000000
+    classDef onpremComponent fill:white,stroke:#5E5E5E,stroke-width:1px,color:#000000
+    classDef connection fill:none,stroke:none
